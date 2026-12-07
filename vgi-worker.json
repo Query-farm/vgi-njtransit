@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "catalog": "njtransit",
+  "worker": [
+    "bin/vgi-njtransit-worker"
+  ],
+  "checks": [
+    {
+      "name": "njtransit: feed directory",
+      "sql": "SELECT count(*) FROM njtransit.main.feeds",
+      "rows": [
+        [
+          8
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: stops",
+      "sql": "SELECT stop_id,stop_name,stop_lat FROM njtransit.main.stops('rail',source := 'test/fixtures/schedule.zip') WHERE stop_id='001'",
+      "rows": [
+        [
+          "001",
+          "Grand Central, Main",
+          40.75
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: schedule batches",
+      "sql": "SELECT count(*),max(stop_sequence),min(arrival_time) FROM njtransit.main.stop_times('rail',source := 'test/fixtures/schedule.zip')",
+      "rows": [
+        [
+          5005,
+          5005,
+          "25:10:00"
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: unknown and zero",
+      "sql": "SELECT arrival_time,arrival_delay,departure_time,departure_delay FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/realtime.pb',stop_id := '001')",
+      "rows": [
+        [
+          1796580060,
+          0,
+          null,
+          -30
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: realtime batches",
+      "sql": "SELECT count(*),max(stop_sequence) FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/large.pb')",
+      "rows": [
+        [
+          5005,
+          5005
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: cancellation",
+      "sql": "SELECT trip_id,trip_relationship,stop_update_count FROM njtransit.main.trip_updates('rail_trip_updates',source := 'test/fixtures/realtime.pb',trip_id := '0008')",
+      "rows": [
+        [
+          "0008",
+          "CANCELED",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: empty feed",
+      "sql": "SELECT count(*) FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/empty.pb')",
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: missing position",
+      "sql": "SELECT vehicle_id,latitude,longitude FROM njtransit.main.vehicles('rail_vehicles',source := 'test/fixtures/realtime.pb') WHERE vehicle_id='V2'",
+      "rows": [
+        [
+          "V2",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "njtransit: alerts",
+      "sql": "SELECT header_text FROM njtransit.main.alerts('rail_alerts',source := 'test/fixtures/realtime.pb')",
+      "rows": [
+        [
+          "Track work"
+        ]
+      ]
+    }
+  ]
+}

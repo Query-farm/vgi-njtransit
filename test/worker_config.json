@@ -1,0 +1,6 @@
+{
+  "repo": "vgi-njtransit",
+  "catalog": "njtransit",
+  "schedule": "rail",
+  "realtime": "rail_trip_updates"
+}

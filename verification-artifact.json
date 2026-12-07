@@ -1,0 +1,156 @@
+{
+  "status": "passed",
+  "engine": "duckdb",
+  "engine_version": "2.0.1",
+  "worker": [
+    "/var/folders/5z/17gt9js944s7smk125j23jr80000gn/T/vgi-njtransit-verify-1xl2zyji/standalone/vgi-njtransit-worker"
+  ],
+  "attach_sql": "ATTACH 'njtransit' AS \"njtransit\" (TYPE vgi, LOCATION '/var/folders/5z/17gt9js944s7smk125j23jr80000gn/T/vgi-njtransit-verify-1xl2zyji/standalone/vgi-njtransit-worker');",
+  "checks": [
+    {
+      "name": "njtransit: feed directory",
+      "sql": "SELECT count(*) FROM njtransit.main.feeds",
+      "status": "passed",
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "columns": [
+        "count_star()"
+      ]
+    },
+    {
+      "name": "njtransit: stops",
+      "sql": "SELECT stop_id,stop_name,stop_lat FROM njtransit.main.stops('rail',source := 'test/fixtures/schedule.zip') WHERE stop_id='001'",
+      "status": "passed",
+      "rows": [
+        [
+          "001",
+          "Grand Central, Main",
+          40.75
+        ]
+      ],
+      "columns": [
+        "stop_id",
+        "stop_name",
+        "stop_lat"
+      ]
+    },
+    {
+      "name": "njtransit: schedule batches",
+      "sql": "SELECT count(*),max(stop_sequence),min(arrival_time) FROM njtransit.main.stop_times('rail',source := 'test/fixtures/schedule.zip')",
+      "status": "passed",
+      "rows": [
+        [
+          5005,
+          5005,
+          "25:10:00"
+        ]
+      ],
+      "columns": [
+        "count_star()",
+        "max(stop_sequence)",
+        "min(arrival_time)"
+      ]
+    },
+    {
+      "name": "njtransit: unknown and zero",
+      "sql": "SELECT arrival_time,arrival_delay,departure_time,departure_delay FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/realtime.pb',stop_id := '001')",
+      "status": "passed",
+      "rows": [
+        [
+          1796580060,
+          0,
+          null,
+          -30
+        ]
+      ],
+      "columns": [
+        "arrival_time",
+        "arrival_delay",
+        "departure_time",
+        "departure_delay"
+      ]
+    },
+    {
+      "name": "njtransit: realtime batches",
+      "sql": "SELECT count(*),max(stop_sequence) FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/large.pb')",
+      "status": "passed",
+      "rows": [
+        [
+          5005,
+          5005
+        ]
+      ],
+      "columns": [
+        "count_star()",
+        "max(stop_sequence)"
+      ]
+    },
+    {
+      "name": "njtransit: cancellation",
+      "sql": "SELECT trip_id,trip_relationship,stop_update_count FROM njtransit.main.trip_updates('rail_trip_updates',source := 'test/fixtures/realtime.pb',trip_id := '0008')",
+      "status": "passed",
+      "rows": [
+        [
+          "0008",
+          "CANCELED",
+          0
+        ]
+      ],
+      "columns": [
+        "trip_id",
+        "trip_relationship",
+        "stop_update_count"
+      ]
+    },
+    {
+      "name": "njtransit: empty feed",
+      "sql": "SELECT count(*) FROM njtransit.main.arrivals('rail_trip_updates',source := 'test/fixtures/empty.pb')",
+      "status": "passed",
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "columns": [
+        "count_star()"
+      ]
+    },
+    {
+      "name": "njtransit: missing position",
+      "sql": "SELECT vehicle_id,latitude,longitude FROM njtransit.main.vehicles('rail_vehicles',source := 'test/fixtures/realtime.pb') WHERE vehicle_id='V2'",
+      "status": "passed",
+      "rows": [
+        [
+          "V2",
+          null,
+          null
+        ]
+      ],
+      "columns": [
+        "vehicle_id",
+        "latitude",
+        "longitude"
+      ]
+    },
+    {
+      "name": "njtransit: alerts",
+      "sql": "SELECT header_text FROM njtransit.main.alerts('rail_alerts',source := 'test/fixtures/realtime.pb')",
+      "status": "passed",
+      "rows": [
+        [
+          "Track work"
+        ]
+      ],
+      "columns": [
+        "header_text"
+      ]
+    }
+  ],
+  "extension_version": "a94777f6cb",
+  "extension_repository": "query_farm",
+  "platform": "osx_arm64",
+  "elapsed_seconds": 3.152
+}

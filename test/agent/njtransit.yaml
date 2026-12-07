@@ -1,0 +1,25 @@
+tasks:
+  - name: feeds
+    reference_sql: "SELECT feed_id, kind FROM njtransit.main.feeds ORDER BY feed_id"
+  - name: agencies
+    reference_sql: "SELECT agency_id, agency_name, agency_timezone FROM njtransit.main.agencies('rail') ORDER BY 1 LIMIT 20"
+  - name: stops
+    reference_sql: "SELECT stop_id, stop_name, stop_lat, stop_lon FROM njtransit.main.stops('rail') ORDER BY 1 LIMIT 20"
+  - name: routes
+    reference_sql: "SELECT route_id, route_short_name, route_long_name FROM njtransit.main.routes('rail') ORDER BY 1 LIMIT 20"
+  - name: trips
+    reference_sql: "SELECT trip_id, route_id, service_id, trip_headsign FROM njtransit.main.trips('rail') ORDER BY 1 LIMIT 20"
+  - name: stop_times
+    reference_sql: "SELECT trip_id, stop_id, stop_sequence, arrival_time FROM njtransit.main.stop_times('rail') ORDER BY 1 LIMIT 20"
+  - name: calendar
+    reference_sql: "SELECT count(*) AS service_calendars FROM njtransit.main.calendar('rail')"
+  - name: calendar_dates
+    reference_sql: "SELECT service_id, date, exception_type FROM njtransit.main.calendar_dates('rail') ORDER BY 1 LIMIT 20"
+  - name: trip_updates
+    reference_sql: "SELECT trip_id, route_id, trip_relationship, delay FROM njtransit.main.trip_updates('rail_trip_updates') ORDER BY 1 LIMIT 20"
+  - name: arrivals
+    reference_sql: "SELECT trip_id, stop_id, arrival_time, arrival_delay FROM njtransit.main.arrivals('rail_trip_updates') ORDER BY 1 LIMIT 20"
+  - name: vehicles
+    reference_sql: "SELECT vehicle_id, route_id, latitude, longitude FROM njtransit.main.vehicles('rail_vehicles') ORDER BY 1 LIMIT 20"
+  - name: alerts
+    reference_sql: "SELECT entity_id, header_text, effect FROM njtransit.main.alerts('rail_alerts') ORDER BY 1 LIMIT 20"
