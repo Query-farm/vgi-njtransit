@@ -1,11 +1,11 @@
 import { field, type VgiDataType, type VgiField } from "@query-farm/vgi";
 import type { Agency } from "./feeds.ts";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 export const TITLES: Record<Agency, string> = {
   mta: "New York MTA",
   metro_north: "Metro-North Railroad",
-  njtransit: "NJ Transit",
+  njtransit: "New Jersey Transit",
 };
 export const SOURCES: Record<Agency, string> = {
   mta: "https://www.mta.info/developers",

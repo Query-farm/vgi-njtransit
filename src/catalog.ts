@@ -1,4 +1,7 @@
 import { type CatalogDescriptor, constraintRecord, type VgiFunction } from "@query-farm/vgi";
+import { AGENT_TASKS } from "./agent_tasks.ts";
+import { COMMUTER_GUIDE } from "./commuter_guide.ts";
+import { COMMUTER_TASKS } from "./commuter_tasks.ts";
 import { outputSchema } from "./data.ts";
 import type { Agency } from "./feeds.ts";
 import { dataFunction, FEED_COLUMNS, feedFunction } from "./functions.ts";
@@ -18,15 +21,11 @@ export function buildCatalog(provider: Agency): CatalogDescriptor {
     f.meta.tags = { ...f.meta.tags, "vgi.example_queries": JSON.stringify(f.meta.examples ?? []) };
     return f.meta.examples ?? [];
   });
-  const description = `${TITLES[provider]} schedules and live transit feed snapshots exposed as typed SQL tables. Discover feed IDs, inspect stops and routes, join service calendars to trips, and examine predictions, vehicles, cancellations and alerts. ${SEMANTICS}`;
-  const tasks = functions.map((f) => ({
-    name: f.meta.name,
-    prompt: `Using the ${provider} worker, discover ${f.meta.name === "feeds" ? "the available feed IDs and their kinds" : `${f.meta.name} rows from a compatible official feed`}. Return at most 20 rows ordered by the first column.`,
-  }));
+  const description = `${TITLES[provider]} schedules and live transit snapshots. Begin with main.feeds, the local directory of feed IDs and capabilities. All other objects are table functions; use describe_function to inspect arguments and outputs. Official rail and bus feeds need separately scoped njtransit secrets: rail_token or bus_token, or NJTRANSIT_RAIL_TOKEN / NJTRANSIT_BUS_TOKEN. Obtain and refresh tokens through the provider portal. Explicit synthetic sources need no credentials.\n\n${COMMUTER_GUIDE}`;
   const catalogDocs = docs(TITLES[provider], "", description, [provider, "GTFS", "transit", "schedule", "realtime"]);
   delete catalogDocs["vgi.category"];
   catalogDocs["vgi.doc_md"] =
-    `# ${TITLES[provider]}\n\nSchedules and live transit snapshots for analysis in DuckDB. Query the feeds table to choose a feed, then use the schedule and realtime table functions.\n\n${SEMANTICS}\n\nData and credentials: [official developer resources](${SOURCES[provider]}). Formats: [GTFS](https://gtfs.org/documentation/schedule/reference/) and [GTFS-Realtime](https://gtfs.org/documentation/realtime/reference/).`;
+    `# ${TITLES[provider]}\n\nSchedules and live transit snapshots for analysis in DuckDB. Query the feeds table to choose a feed, then use the schedule and realtime table functions.\n\n${COMMUTER_GUIDE}\n\n${SEMANTICS}\n\nData and credentials: [official developer resources](${SOURCES[provider]}). Formats: [GTFS](https://gtfs.org/documentation/schedule/reference/) and [GTFS-Realtime](https://gtfs.org/documentation/realtime/reference/).`;
   return {
     name: provider,
     comment: `${TITLES[provider]} schedule and realtime transit data for SQL analysis.`,
@@ -49,7 +48,7 @@ export function buildCatalog(provider: Agency): CatalogDescriptor {
       ...(REPOSITORY_URL
         ? { "vgi.support_contact": `${REPOSITORY_URL}/issues`, "vgi.support_policy_url": `${REPOSITORY_URL}#support` }
         : {}),
-      "vgi.agent_test_tasks": JSON.stringify(tasks),
+      "vgi.agent_test_tasks": JSON.stringify([...AGENT_TASKS, ...COMMUTER_TASKS]),
     },
     schemas: [
       {
